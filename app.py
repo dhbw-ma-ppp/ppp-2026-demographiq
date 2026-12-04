@@ -29,7 +29,6 @@ def population():
     selected_year = request.args.get("year")
 
     if selected_year:
-
         year = int(selected_year)
 
         prediction = round(

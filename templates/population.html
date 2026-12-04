@@ -10,11 +10,45 @@
   </head>
   <body>
     <div class="container mt-5">
-      <h1>Population Forecast</h1>
+      <h1 class="display-4">Population Forecast</h1>
 
-      <p>Future population predictions will be displayed here.</p>
+      <p class="lead">Predict Germany's future population.</p>
 
-      <a class="btn btn-secondary" href="/"> Back </a>
+      <form>
+        <div class="mb-3">
+          <label class="form-label"> Enter a year </label>
+
+          <input
+            type="number"
+            name="year"
+            min="2025"
+            max="2100"
+            class="form-control"
+            placeholder="2035"
+            value="{{ year if year else '' }}"
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Predict</button>
+      </form>
+
+      {% if prediction %}
+
+      <div class="card shadow mt-4">
+        <div class="card-body text-center">
+          <h5>Predicted Population</h5>
+
+          <h2>{{ prediction }} Million</h2>
+
+          <p class="text-muted">Forecast for {{ year }}</p>
+        </div>
+      </div>
+
+      {% endif %}
+
+      <div class="mt-4">
+        <a href="/" class="btn btn-secondary"> Back to Home </a>
+      </div>
     </div>
   </body>
 </html>

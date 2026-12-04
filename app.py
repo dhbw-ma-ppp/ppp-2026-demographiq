@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 import pandas as pd
 
 app = Flask(__name__)
@@ -22,7 +22,26 @@ def home():
 
 @app.route("/population")
 def population():
-    return render_template("population.html")
+
+    prediction = None
+    year = None
+
+    selected_year = request.args.get("year")
+
+    if selected_year:
+
+        year = int(selected_year)
+
+        prediction = round(
+            84.1 - ((year - 2025) * 0.1),
+            1,
+        )
+
+    return render_template(
+        "population.html",
+        prediction=prediction,
+        year=year,
+    )
 
 
 @app.route("/demographics")

@@ -91,9 +91,9 @@ def population(data, regressdata):
     return model, b
 
 
-def modelausgeben(demographic, population):
-    model2, b = population(demographic, ["young", "adult", "old"])
-    model, b = population(population, "population")
+def modelausgeben(data):
+    model2, b = population(data, ["young_people_percent", "adults_percent", "old_people_percent"])
+    model, b = population(data, "population")
     return model2, model
 
 

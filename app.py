@@ -46,7 +46,28 @@ def population():
 
 @app.route("/demographics")
 def demographics():
-    return render_template("demographics.html")
+
+    year = request.args.get("year")
+
+    young = None
+    working = None
+    old = None
+
+    if year:
+
+        year = int(year)
+
+        young = max(10, round(18 - ((year - 2025) * 0.2), 1))
+        working = max(40, round(57 - ((year - 2025) * 0.1), 1))
+        old = round(100 - young - working, 1)
+
+    return render_template(
+        "demographics.html",
+        year=year,
+        young=young,
+        working=working,
+        old=old,
+    )
 
 
 if __name__ == "__main__":

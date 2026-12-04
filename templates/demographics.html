@@ -14,12 +14,32 @@
 
       <p class="lead">Explore future demographic developments in Germany.</p>
 
+      <form>
+        <div class="mb-3">
+          <label class="form-label"> Enter a year </label>
+
+          <input
+            type="number"
+            name="year"
+            min="2025"
+            max="2100"
+            class="form-control"
+            placeholder="2040"
+            value="{{ year if year else '' }}"
+          />
+        </div>
+
+        <button type="submit" class="btn btn-success">Predict</button>
+      </form>
+
+      {% if young %}
+
       <div class="row mt-4">
         <div class="col-md-4">
           <div class="card shadow">
             <div class="card-body text-center">
               <h5>Young Population</h5>
-              <h3>18%</h3>
+              <h3>{{ young }}%</h3>
               <p class="text-muted">Age 0-19</p>
             </div>
           </div>
@@ -29,7 +49,7 @@
           <div class="card shadow">
             <div class="card-body text-center">
               <h5>Working Age</h5>
-              <h3>57%</h3>
+              <h3>{{ working }}%</h3>
               <p class="text-muted">Age 20-66</p>
             </div>
           </div>
@@ -39,14 +59,16 @@
           <div class="card shadow">
             <div class="card-body text-center">
               <h5>Older Population</h5>
-              <h3>25%</h3>
+              <h3>{{ old }}%</h3>
               <p class="text-muted">Age 67+</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="mt-5">
+      {% endif %}
+
+      <div class="mt-4">
         <a href="/" class="btn btn-secondary"> Back to Home </a>
       </div>
     </div>

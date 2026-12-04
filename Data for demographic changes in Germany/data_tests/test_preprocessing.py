@@ -23,17 +23,17 @@ def test_world_bank_contains_expected_columns():
     data = load_world_bank()
 
     expected = {
-        "year",
-        "population",
-        "net_migration",
-        "fertility_rate",
-        "gdp_per_capita",
-        "age_0_14",
-        "age_15_64",
-        "age_65_plus",
+    "year",
+    "population",
+    "net_migration",
+    "fertility_rate",
+    "gdp_per_capita",
+    "young_people_percent",
+    "adults_percent",
+    "old_people_percent",
     }
 
-    assert expected.issubset(set(data.columns))
+    assert expected.issubset(data.columns)
 
 
 def test_world_bank_year_range():
@@ -44,74 +44,74 @@ def test_world_bank_year_range():
 
 
 # ==================================================
-# DESTATIS GEBURTEN
+# DESTATIS BIRTHS
 # ==================================================
 
 def test_births_2000():
-    births = load_destatis(
+    data = load_destatis(
         "12612-0001_de.csv",
         5,
         "births",
     )
 
-    row = births.loc[
-        births["year"] == 2000
-    ].iloc[0]
-
-    assert row["births"] == 766999
+    assert (
+        data.loc[data["year"] == 2000, "births"]
+        .iloc[0]
+        == 766999
+    )
 
 
 def test_births_2025():
-    births = load_destatis(
+    data = load_destatis(
         "12612-0001_de.csv",
         5,
         "births",
     )
 
-    row = births.loc[
-        births["year"] == 2025
-    ].iloc[0]
-
-    assert row["births"] == 654241
+    assert (
+        data.loc[data["year"] == 2025, "births"]
+        .iloc[0]
+        == 654241
+    )
 
 
 # ==================================================
-# DESTATIS STERBEFÄLLE
+# DESTATIS DEATHS
 # ==================================================
 
 def test_deaths_2000():
-    deaths = load_destatis(
+    data = load_destatis(
         "12613-0001_de.csv",
         1,
         "deaths",
     )
 
-    row = deaths.loc[
-        deaths["year"] == 2000
-    ].iloc[0]
-
-    assert row["deaths"] == 838797
+    assert (
+        data.loc[data["year"] == 2000, "deaths"]
+        .iloc[0]
+        == 838797
+    )
 
 
 def test_deaths_2020():
-    deaths = load_destatis(
+    data = load_destatis(
         "12613-0001_de.csv",
         1,
         "deaths",
     )
 
-    row = deaths.loc[
-        deaths["year"] == 2020
-    ].iloc[0]
-
-    assert row["deaths"] == 985572
+    assert (
+        data.loc[data["year"] == 2020, "deaths"]
+        .iloc[0]
+        == 985572
+    )
 
 
 # ==================================================
 # MERGE
 # ==================================================
 
-def test_all_years_present_after_merge():
+def test_dataset_contains_all_years():
     data = build_dataset()
 
     assert set(data["year"]) == set(
@@ -119,7 +119,13 @@ def test_all_years_present_after_merge():
     )
 
 
-def test_merge_keeps_births_and_deaths():
+def test_dataset_length():
+    data = build_dataset()
+
+    assert len(data) == 66
+
+
+def test_births_and_deaths_are_merged_correctly():
     row = (
         build_dataset()
         .set_index("year")
@@ -128,12 +134,6 @@ def test_merge_keeps_births_and_deaths():
 
     assert row["births"] == 766999
     assert row["deaths"] == 838797
-
-
-def test_dataset_has_expected_length():
-    data = build_dataset()
-
-    assert len(data) == 66
 
 
 # ==================================================
@@ -147,9 +147,7 @@ def test_natural_growth_2000():
         .loc[2000]
     )
 
-    expected = 766999 - 838797
-
-    assert row["natural_growth"] == expected
+    assert row["natural_growth"] == -71798
 
 
 def test_birth_rate_2000():
@@ -160,14 +158,14 @@ def test_birth_rate_2000():
     )
 
     expected = (
-        766999
+        row["births"]
         / row["population"]
         * 1000
     )
 
-    assert row[
-        "birth_rate_calculated"
-    ] == pytest.approx(expected)
+    assert row["birth_rate_calculated"] == pytest.approx(
+        expected
+    )
 
 
 def test_death_rate_2000():
@@ -178,14 +176,14 @@ def test_death_rate_2000():
     )
 
     expected = (
-        838797
+        row["deaths"]
         / row["population"]
         * 1000
     )
 
-    assert row[
-        "death_rate_calculated"
-    ] == pytest.approx(expected)
+    assert row["death_rate_calculated"] == pytest.approx(
+        expected
+    )
 
 
 def test_population_change_2001():
@@ -200,10 +198,7 @@ def test_population_change_2001():
     )
 
     assert (
-        data.loc[
-            2001,
-            "demographic_change",
-        ]
+        data.loc[2001, "demographic_change"]
         == expected
     )
 
@@ -215,48 +210,37 @@ def test_target_population_2000():
     )
 
     assert (
-        data.loc[
-            2000,
-            "target_population",
-        ]
-        == data.loc[
-            2001,
-            "population",
-        ]
+        data.loc[2000, "target_population"]
+        == data.loc[2001, "population"]
     )
 
 
-def test_last_target_population_is_nan():
+def test_target_population_last_year():
     data = (
         build_dataset()
         .set_index("year")
     )
 
     assert pd.isna(
-        data.loc[
-            2025,
-            "target_population",
-        ]
+        data.loc[2025, "target_population"]
     )
 
 
 # ==================================================
-# AGE DISTRIBUTION
+# AGE GROUPS
 # ==================================================
 
-def test_age_distribution_sums_to_100():
-    data = build_dataset()
-
+def test_age_groups_sum_to_100_percent():
     row = (
-        data
+        build_dataset()
         .set_index("year")
         .loc[2020]
     )
 
     total = (
-        row["age_0_14"]
-        + row["age_15_64"]
-        + row["age_65_plus"]
+    row["young_people_percent"]
+    + row["adults_percent"]
+    + row["old_people_percent"]
     )
 
     assert total == pytest.approx(
@@ -265,8 +249,97 @@ def test_age_distribution_sums_to_100():
     )
 
 
+def test_young_people_count_formula():
+    row = (
+        build_dataset()
+        .set_index("year")
+        .loc[2020]
+    )
+
+    expected = round(
+        row["young_people_percent"]
+        / 100
+        * row["population"]
+    )
+
+    assert row["young_people_count"] == expected
+
+
+def test_adults_count_formula():
+    row = (
+        build_dataset()
+        .set_index("year")
+        .loc[2020]
+    )
+
+    expected = round(
+        row["adults_percent"]
+        / 100
+        * row["population"]
+    )
+
+    assert row["adults_count"] == expected
+
+
+def test_old_people_count_formula():
+    row = (
+        build_dataset()
+        .set_index("year")
+        .loc[2020]
+    )
+
+    expected = round(
+        row["old_people_percent"]
+        / 100
+        * row["population"]
+    )
+
+    assert row["old_people_count"] == expected
+
+
 # ==================================================
-# RANDOM REFERENCE YEAR
+# RATIOS
+# ==================================================
+
+def test_old_young_ratio_formula():
+    row = (
+        build_dataset()
+        .set_index("year")
+        .loc[2020]
+    )
+
+    expected = (
+        row["old_people_percent"]
+        / row["young_people_percent"]
+    )
+
+    assert row["old_young_ratio"] == pytest.approx(
+        expected
+    )
+
+
+def test_dependency_ratio_formula():
+    row = (
+        build_dataset()
+        .set_index("year")
+        .loc[2020]
+    )
+
+    expected = (
+        (
+            row["young_people_percent"]
+            + row["old_people_percent"]
+        )
+        / row["adults_percent"]
+    )
+
+    assert row["dependency_ratio"] == pytest.approx(
+        expected
+    )
+
+
+# ==================================================
+# REFERENCE YEAR
 # ==================================================
 
 def test_reference_year_2015():
@@ -285,9 +358,10 @@ def test_reference_year_2015():
 # ==================================================
 
 def test_years_are_sorted():
-    data = build_dataset()
-
-    years = data["year"].tolist()
+    years = (
+        build_dataset()["year"]
+        .tolist()
+    )
 
     assert years == sorted(years)
 
@@ -296,14 +370,3 @@ def test_no_duplicate_years():
     data = build_dataset()
 
     assert data["year"].is_unique
-
-def test_births_and_deaths_match_source_data_2000():
-    row = (
-        build_dataset()
-        .set_index("year")
-        .loc[2000]
-    )
-
-    assert row["births"] == 766999
-    assert row["deaths"] == 838797
-    assert row["natural_growth"] == -71798

@@ -3,6 +3,7 @@ import pandas as pd
 import numpy as np
 from Model import modelausgeben
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import os
@@ -11,6 +12,7 @@ app = Flask(__name__)
 
 stats = pd.read_csv("Data for demographic changes in Germany/processed_demographic_data.csv")
 modeldem, modelpop = modelausgeben(stats)
+
 
 @app.route("/")
 def home():
@@ -37,47 +39,28 @@ def population():
     if selected_year:
         year = int(selected_year)
 
-        prediction = modelpop.predict(pd.DataFrame({"year": [year]})
-        )
+        prediction = modelpop.predict(pd.DataFrame({"year": [year]}))
         years = list(range(1960, year + 1))
         values = []
         for y in years:
-            values.append(
-                float(modelpop.predict(pd.DataFrame({"year": [y]}))[0]))
+            values.append(float(modelpop.predict(pd.DataFrame({"year": [y]}))[0]))
         os.makedirs("static", exist_ok=True)
         fig, ax = plt.subplots(figsize=(8, 4))
-        ax.plot(
-            years,
-            values,
-            color="#0d6efd",
-            linewidth=3
-            )
-        ax.scatter(
-            [year],
-            [values[-1]],
-            color="red",
-            s=80,
-            zorder=5
-            )
+        ax.plot(years, values, color="#0d6efd", linewidth=3)
+        ax.scatter([year], [values[-1]], color="red", s=80, zorder=5)
         ax.set_title("Population Forecast Germany")
         ax.set_xlabel("Year")
         ax.set_ylabel("Population")
         ax.grid(True, alpha=0.3)
         plt.tight_layout()
-        plt.savefig(
-            "static/population_forecast.png",
-            dpi=300,
-            bbox_inches="tight"
-            )
+        plt.savefig("static/population_forecast.png", dpi=300, bbox_inches="tight")
         plt.close(fig)
 
-
         return render_template(
-                "population.html",
-                prediction=int(prediction[0]),
-                year=year,
-            )
-        
+            "population.html",
+            prediction=int(prediction[0]),
+            year=year,
+        )
 
     return render_template(
         "population.html",
@@ -97,11 +80,10 @@ def demographics():
 
     if year:
         year = int(year)
-        pred=modeldem.predict(pd.DataFrame({"year": [year]}))
+        pred = modeldem.predict(pd.DataFrame({"year": [year]}))
         young = round(pred[0][0], 2)
         working = round(pred[0][1], 2)
         old = round(pred[0][2], 2)
-
 
         os.makedirs("static", exist_ok=True)
         fig, ax = plt.subplots(figsize=(6, 6))
@@ -112,27 +94,14 @@ def demographics():
             colors=colors,
             startangle=90,
             autopct="%1.1f%%",
-            #wedgeprops=dict(width=0.4, edgecolor="white")
-            )
-        #centre = plt.Circle((0, 0), 0.6, fc="white")
-        #ax.add_artist(centre)
-        ax.text(
-            0,
-            0,
-            str(year),
-            ha="center",
-            va="center",
-            fontsize=20,
-            fontweight="bold"
-            )
+            # wedgeprops=dict(width=0.4, edgecolor="white")
+        )
+        # centre = plt.Circle((0, 0), 0.6, fc="white")
+        # ax.add_artist(centre)
+        ax.text(0, 0, str(year), ha="center", va="center", fontsize=20, fontweight="bold")
         ax.set(aspect="equal")
-        plt.savefig(
-            "static/demographics.png",
-            bbox_inches="tight",
-            dpi=300
-            )
+        plt.savefig("static/demographics.png", bbox_inches="tight", dpi=300)
         plt.close(fig)
-
 
     return render_template(
         "demographics.html",

@@ -38,13 +38,35 @@ def population():
     if selected_year:
         year = int(selected_year)
 
-        prediction = modelpop.predict(pd.DataFrame({"year": [year]}))
+        prediction = modelpop.predict(
+            pd.DataFrame(
+                {
+                    "year": [year],
+                    "birth_rate_calculated": [7.84],
+                    "death_rate_calculated": [12.06],
+                    "migration_rate": [-4],
+                }
+            )
+        )
         historical_years = stats["year"].tolist()
         historical_values = stats["population"].tolist()
         future_years = list(range(2026, year + 1))
         future_values = []
         for y in future_years:
-            future_values.append(float(modelpop.predict(pd.DataFrame({"year": [y]}))[0]))
+            future_values.append(
+                float(
+                    modelpop.predict(
+                        pd.DataFrame(
+                            {
+                                "year": [y],
+                                "birth_rate_calculated": [7.84],
+                                "death_rate_calculated": [12.06],
+                                "migration_rate": [-4],
+                            }
+                        )
+                    )[0]
+                )
+            )
         os.makedirs("static", exist_ok=True)
         fig, ax = plt.subplots(figsize=(8, 4))
         ax.plot(
@@ -87,7 +109,16 @@ def demographics():
 
     if year:
         year = int(year)
-        pred = modeldem.predict(pd.DataFrame({"year": [year]}))
+        pred = modeldem.predict(
+            pd.DataFrame(
+                {
+                    "year": [year],
+                    "birth_rate_calculated": [7.84],
+                    "death_rate_calculated": [12.06],
+                    "migration_rate": [-4],
+                }
+            )
+        )
         young = round(pred[0][0], 2)
         working = round(pred[0][1], 2)
         old = round(pred[0][2], 2)

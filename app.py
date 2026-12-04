@@ -41,14 +41,18 @@ def population():
         prediction = modelpop.predict(pd.DataFrame({"year": [year]}))
         historical_years = stats["year"].tolist()
         historical_values = stats["population"].tolist()
-        future_years = list(range(2026, year +1))
+        future_years = list(range(2026, year + 1))
         future_values = []
         for y in future_years:
             future_values.append(float(modelpop.predict(pd.DataFrame({"year": [y]}))[0]))
         os.makedirs("static", exist_ok=True)
         fig, ax = plt.subplots(figsize=(8, 4))
-        ax.plot(historical_years, historical_values, color="green", linewidth=3, label="Historical Data")
-        ax.plot(future_years, future_values, color="red", linewidth=3, linestyle="--", label="Forecast")
+        ax.plot(
+            historical_years, historical_values, color="green", linewidth=3, label="Historical Data"
+        )
+        ax.plot(
+            future_years, future_values, color="red", linewidth=3, linestyle="--", label="Forecast"
+        )
         ax.scatter([year], [future_values[-1]], color="red", s=80, zorder=5)
         ax.legend()
         ax.set_title("Population Forecast Germany")

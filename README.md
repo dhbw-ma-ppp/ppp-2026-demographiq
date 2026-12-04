@@ -1,70 +1,99 @@
-# DemographiQ – Demographic Forecasting for Germany
-
-<!-- Fill in every section by the milestone (Thu Dec 10). The plan (what, which data, who does
-     what) should be here by Fri Dec 4. Delete these comments when you're done. -->
-
 ## What it does
 
-<!-- Two or three sentences: who would use it, and what for. A screenshot helps. -->
-DemographiQ is a data-driven web application that analyzes demographic developments in Germany and predicts future population trends using machine learning.
+DemographiQ is a web application that analyzes demographic developments in Germany and predicts future population trends.
 
-The project combines historical demographic data, data preprocessing, and a Decision Tree model to forecast population changes. The results are presented through a web-based interface with visualizations and statistical insights.
+Users can enter a year up to 2065 and receive a forecast of Germany's population. The application visualizes the predicted population development and the expected age distribution using interactive charts.
+
+---
 
 ## How to start it
 
-```
+```bash
 uv sync
-<the command that starts your app>
+uv run python app.py
 ```
 
-Run the tests with `uv run pytest`.
+Run the tests with:
+
+```bash
+uv run pytest
+```
+
+---
 
 ## The data
 
-<!-- Where it comes from (link), its licence, how big it is, and how to get it if it's not in
-     the repository (large files don't belong in git: add a download script instead). -->
-The project uses demographic data about Germany to analyze historical population developments and generate future predictions.
+The project combines demographic and economic data for Germany from official sources.
 
-The planned dataset includes the following indicators:
+### Sources
 
-- **Total population:** Historical population figures in Germany.
-- **Birth rates:** Number of births over a given period.
-- **Death rates:** Number of deaths over a given period.
-- **Fertility rates:** Average number of children per woman.
-- **Age distribution:** Population structure across different age groups.
-- **Demographic changes:** Long-term population growth, decline, and structural changes.
+- World Bank Open Data
+  - Total population
+  - Net migration
+  - Fertility rate
+  - GDP per capita
+  - Population shares of age groups
 
-The data will be collected, cleaned, and preprocessed by the Data Team before being provided to the Model Team.
+- Destatis (Federal Statistical Office of Germany)
+  - Births
+  - Deaths
 
-The exact data sources, dataset size, and licensing information will be added once they have been determined.
+### Features
 
-### What the data reflects, and what it doesn't
+The processed dataset contains:
 
-<!-- Who collected it, and why? What's missing (years, regions, people, values)? What can your
-     app NOT tell you? If there is a model: how good is it, compared with which baseline? -->
-The dataset is intended to represent historical demographic developments in Germany and provide a foundation for predicting future population trends.
-
-The analysis focuses on identifying patterns and changes in population size and demographic indicators over time.
-
-However, demographic developments are influenced by many factors, including:
-
-- Migration and immigration
-- Economic conditions
-- Political decisions
-- Social changes
+- Population
+- Births and deaths
 - Birth and death rates
+- Net migration
+- Fertility rate
+- GDP per capita
+- Young people (0–14 years)
+- Adults (15–64 years)
+- Older people (65+ years)
+- Demographic indicators such as dependency ratio and old-young ratio
 
-The model cannot account for every possible external influence. Therefore, its predictions should be interpreted as estimates based on historical patterns rather than guaranteed future outcomes.
+---
 
-The model will be evaluated to assess its prediction performance, accuracy, and limitations.
+## The model
+
+The application uses a machine learning pipeline consisting of:
+
+- StandardScaler
+- Polynomial Features (degree 1)
+- Ridge Regression
+
+Time-series cross-validation is performed using `TimeSeriesSplit`.
+
+The model predicts:
+
+- Total population
+- Share of young people (0–14)
+- Share of adults (15–64)
+- Share of older people (65+)
+
+for future years up to 2065.
+
+---
+
+## What the data reflects, and what it doesn't
+
+The dataset reflects demographic developments in Germany between 1960 and 2025.
+
+It captures trends in population growth, aging, fertility, migration, and mortality. However, future developments are influenced by factors that are difficult to predict, such as political decisions, migration policies, economic crises, pandemics, and other unexpected events.
+
+Therefore, the forecasts should be interpreted as projections based on historical trends rather than exact predictions.
+
+---
 
 ## Team
 
-| Member | GitHub | Main work packages |
-|---|---|---|
-| Mika Güven | [@mikagueven](https://github.com/mikagueven) | |
-| Nils Grill | [@Nils2809](https://github.com/Nils2809) | |
-| Yusuf Emre Karagöz | [@Yusuf-Emre-dot](https://github.com/Yusuf-Emre-dot) | |
+| Member             | GitHub                                               | Main work packages                       |
+| ------------------ | ---------------------------------------------------- | ---------------------------------------- |
+| Mika Güven         | [@mikagueven](https://github.com/mikagueven)         | Machine learning model                   |
+| Nils Grill         | [@Nils2809](https://github.com/Nils2809)             | Data acquisition, preprocessing, testing |
+| Yusuf Emre Karagöz | [@Yusuf-Emre-dot](https://github.com/Yusuf-Emre-dot) | Web application and visualizations       |
 
-The work packages are on the Project board of this repository. How we work: see
-[WORKFLOW.md](WORKFLOW.md).
+The work packages are managed through the project board of this repository.
+
+See [WORKFLOW.md](WORKFLOW.md) for the development workflow.

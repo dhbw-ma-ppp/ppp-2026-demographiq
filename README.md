@@ -60,7 +60,7 @@ The processed dataset contains:
 The application uses a machine learning pipeline consisting of:
 
 - StandardScaler
-- Polynomial Features (degree 3)
+- Polynomial Features (degree 1)
 - Ridge Regression
 
 Time-series cross-validation is performed using `TimeSeriesSplit`.

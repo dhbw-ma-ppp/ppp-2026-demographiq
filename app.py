@@ -29,7 +29,6 @@ def population():
     selected_year = request.args.get("year")
 
     if selected_year:
-
         year = int(selected_year)
 
         prediction = round(
@@ -54,7 +53,6 @@ def demographics():
     old = None
 
     if year:
-
         year = int(year)
 
         young = max(10, round(18 - ((year - 2025) * 0.2), 1))

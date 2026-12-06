@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request
 import pandas as pd
-from Model import modelausgeben
+from Model import modelausgeben, otherfeaturepred
 import matplotlib
 
 matplotlib.use("Agg")
@@ -34,17 +34,39 @@ def population():
     year = None
 
     selected_year = request.args.get("year")
-
+    k = [0, 0, 0]
     if selected_year:
         year = int(selected_year)
-
-        prediction = modelpop.predict(pd.DataFrame({"year": [year]}))
+        k = otherfeaturepred(stats, year)
+        prediction = modelpop.predict(
+            pd.DataFrame(
+                {
+                    "year": [year],
+                    "birth_rate_calculated": [k[0]],
+                    "death_rate_calculated": [k[1]],
+                    "migration_rate": [k[2]],
+                }
+            )
+        )
         historical_years = stats["year"].tolist()
         historical_values = stats["population"].tolist()
         future_years = list(range(2026, year + 1))
         future_values = []
         for y in future_years:
-            future_values.append(float(modelpop.predict(pd.DataFrame({"year": [y]}))[0]))
+            future_values.append(
+                float(
+                    modelpop.predict(
+                        pd.DataFrame(
+                            {
+                                "year": [y],
+                                "birth_rate_calculated": [k[0]],
+                                "death_rate_calculated": [k[1]],
+                                "migration_rate": [k[2]],
+                            }
+                        )
+                    )[0]
+                )
+            )
         os.makedirs("static", exist_ok=True)
         fig, ax = plt.subplots(figsize=(8, 4))
         ax.plot(
@@ -87,7 +109,17 @@ def demographics():
 
     if year:
         year = int(year)
-        pred = modeldem.predict(pd.DataFrame({"year": [year]}))
+        k = otherfeaturepred(stats, year)
+        pred = modeldem.predict(
+            pd.DataFrame(
+                {
+                    "year": [year],
+                    "birth_rate_calculated": [k[0]],
+                    "death_rate_calculated": [k[1]],
+                    "migration_rate": [k[2]],
+                }
+            )
+        )
         young = round(pred[0][0], 2)
         working = round(pred[0][1], 2)
         old = round(pred[0][2], 2)

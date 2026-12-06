@@ -2,22 +2,22 @@ from flask import Flask, render_template, request
 import pandas as pd
 from Model import modelausgeben, otherfeaturepred
 import matplotlib
- 
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import os
- 
+
 app = Flask(__name__)
- 
+
 stats = pd.read_csv("Data for demographic changes in Germany/processed_demographic_data.csv")
 modeldem, modelpop = modelausgeben(stats)
- 
- 
+
+
 @app.route("/")
 def home():
- 
+
     germany = stats.iloc[-1]
- 
+
     return render_template(
         "index.html",
         year=int(germany["year"]),
@@ -25,14 +25,14 @@ def home():
         births=f"{int(germany['births']):,}",
         deaths=f"{int(germany['deaths']):,}",
     )
- 
- 
+
+
 @app.route("/population")
 def population():
- 
+
     prediction = None
     year = None
- 
+
     selected_year = request.args.get("year")
     k = [0, 0, 0]
     if selected_year:
@@ -84,29 +84,29 @@ def population():
         plt.tight_layout()
         plt.savefig("static/population_forecast.png", dpi=300, bbox_inches="tight")
         plt.close(fig)
- 
+
         return render_template(
             "population.html",
             prediction=int(prediction[0]),
             year=year,
         )
- 
+
     return render_template(
         "population.html",
         prediction=0,
         year=0,
     )
- 
- 
+
+
 @app.route("/demographics")
 def demographics():
- 
+
     year = request.args.get("year")
- 
+
     young = None
     working = None
     old = None
- 
+
     if year:
         year = int(year)
         k = otherfeaturepred(stats, year)
@@ -123,7 +123,7 @@ def demographics():
         young = round(pred[0][0], 2)
         working = round(pred[0][1], 2)
         old = round(pred[0][2], 2)
- 
+
         os.makedirs("static", exist_ok=True)
         fig, ax = plt.subplots(figsize=(6, 6))
         colors = ["#4CAF50", "#2196F3", "#FF9800"]
@@ -141,7 +141,7 @@ def demographics():
         ax.set(aspect="equal")
         plt.savefig("static/demographics.png", bbox_inches="tight", dpi=300)
         plt.close(fig)
- 
+
     return render_template(
         "demographics.html",
         year=year,
@@ -149,7 +149,7 @@ def demographics():
         working=working,
         old=old,
     )
- 
- 
+
+
 if __name__ == "__main__":
     app.run(debug=True)

@@ -13,6 +13,7 @@ from Model import (
 # FEATURE PREDICTIONS
 # ==================================================
 
+
 def test_birth_rate_prediction_reasonable():
     """
     Die vorhergesagte Geburtenrate für 2030
@@ -58,6 +59,7 @@ def test_migration_rate_prediction_reasonable():
 # ==================================================
 # POPULATION FORECAST
 # ==================================================
+
 
 def test_population_prediction_2030_reasonable():
     """
@@ -117,6 +119,7 @@ def test_population_prediction_2065_reasonable():
 # DEMOGRAPHIC STRUCTURE
 # ==================================================
 
+
 def test_age_groups_sum_to_approximately_100():
     """
     Die drei Altersgruppen sollen zusammen
@@ -143,10 +146,7 @@ def test_age_groups_sum_to_approximately_100():
 
     total = sum(prediction)
 
-    assert total == pytest.approx(
-        100,
-        abs=1
-    )
+    assert total == pytest.approx(100, abs=1)
 
 
 def test_old_share_greater_than_young_share_in_2065():
@@ -179,9 +179,11 @@ def test_old_share_greater_than_young_share_in_2065():
 
     assert old > young
 
+
 # ==================================================
 # MODEL TRAINING
 # ==================================================
+
 
 def test_cross_validation_returns_five_scores():
     """
@@ -206,6 +208,4 @@ def test_cross_validation_has_no_missing_scores():
         "population",
     )
 
-    assert pd.Series(
-        scores["test_r2"]
-    ).notna().all()
+    assert pd.Series(scores["test_r2"]).notna().all()

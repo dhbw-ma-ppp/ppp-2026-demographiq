@@ -90,9 +90,9 @@ Therefore, the forecasts should be interpreted as projections based on historica
 
 | Member             | GitHub                                               | Main work packages                       |
 | ------------------ | ---------------------------------------------------- | ---------------------------------------- |
-| Mika Güven         | [@mikagueven](https://github.com/mikagueven)         | Machine learning model                   |
+| Mika Güven         | [@mikagueven](https://github.com/mikagueven)         | HTML Templates, Web Application          |
 | Nils Grill         | [@Nils2809](https://github.com/Nils2809)             | Data acquisition, preprocessing, testing |
-| Yusuf Emre Karagöz | [@Yusuf-Emre-dot](https://github.com/Yusuf-Emre-dot) | Web application and visualizations       |
+| Yusuf Emre Karagöz | [@Yusuf-Emre-dot](https://github.com/Yusuf-Emre-dot) | ML Model                                 |
 
 The work packages are managed through the project board of this repository.
 
